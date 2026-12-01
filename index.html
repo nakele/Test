@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple To-Do</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; background: #f5f5f7; color: #1d1d1f; }
+  h1 { font-size: 1.5rem; }
+  form { display: flex; gap: 8px; margin-bottom: 16px; }
+  input { flex: 1; padding: 10px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 1rem; }
+  button { padding: 10px 16px; border: none; border-radius: 8px; background: #0071e3; color: white; font-size: 1rem; cursor: pointer; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; background: white; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  li.done span { text-decoration: line-through; color: #86868b; }
+  li span { flex: 1; }
+  .remove { background: none; color: #86868b; font-size: 1.1rem; padding: 0 4px; }
+</style>
+</head>
+<body>
+<h1>Simple To-Do</h1>
+<form id="form">
+  <input id="input" placeholder="Add a task..." autocomplete="off">
+  <button type="submit">Add</button>
+</form>
+<ul id="list"></ul>
+<script>
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const list = document.getElementById('list');
+  let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+
+  function save() { localStorage.setItem('todos', JSON.stringify(todos)); }
+
+  function render() {
+    list.innerHTML = '';
+    todos.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = t.done ? 'done' : '';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = t.done;
+      cb.onchange = () => { todos[i].done = cb.checked; save(); render(); };
+      const span = document.createElement('span');
+      span.textContent = t.text;
+      const del = document.createElement('button');
+      del.className = 'remove';
+      del.textContent = '\u2715';
+      del.onclick = () => { todos.splice(i, 1); save(); render(); };
+      li.append(cb, span, del);
+      list.appendChild(li);
+    });
+  }
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    todos.push({ text: input.value.trim(), done: false });
+    input.value = '';
+    save(); render();
+  };
+
+  render();
+</script>
+</body>
+</html>
